@@ -11,6 +11,9 @@ services:
       SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-http}
       DISCORD_TOKEN: ${DISCORD_TOKEN}
       DISCORD_GUILD_ID: ${DISCORD_GUILD_ID:-}
+      DISCORD_ENABLE_GUILD_MEMBERS_INTENT: ${DISCORD_ENABLE_GUILD_MEMBERS_INTENT:-false}
+      MCP_API_KEY: ${MCP_API_KEY:-}
+      MCP_API_KEY_HEADER: ${MCP_API_KEY_HEADER:-X-API-Key}
     healthcheck:
       test: ["CMD-SHELL", "wget -q -O - http://127.0.0.1:8085/actuator/health | grep -q '\"status\":\"UP\"'"]
       interval: 30s

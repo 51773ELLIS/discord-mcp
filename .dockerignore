@@ -1,0 +1,12 @@
+target/
+.git/
+.env
+.env.*
+!.env.example
+.cursor/
+.idea/
+*.iml
+ai-docs/
+issues/
+wiki/
+.claude/

@@ -105,6 +105,65 @@ Health endpoint (Actuator): `http://localhost:8085/actuator/health`
 
 <details>
     <summary style="font-size: 1.35em; font-weight: bold;">
+        🚂 Railway Deployment
+    </summary>
+
+Deploy as a long-running HTTP MCP server using the included `Dockerfile` and `railway.toml`.
+
+#### 1) Create a Railway project
+1. Go to [railway.com](https://railway.com) and create a new project.
+2. Choose **Deploy from GitHub repo** and select this repository (or use the Railway CLI: `railway link` then `railway up`).
+
+Railway builds with the `Dockerfile` and uses `/actuator/health` for health checks.
+
+#### 2) Set environment variables
+
+In **Project → Service → Variables**, add:
+
+| Variable | Required | Notes |
+|----------|----------|--------|
+| `DISCORD_TOKEN` | Yes | Bot token from the Discord Developer Portal |
+| `SPRING_PROFILES_ACTIVE` | Yes | Set to `http` |
+| `MCP_API_KEY` | Strongly recommended | Required for any public URL; clients send `X-API-Key` |
+| `DISCORD_GUILD_ID` | Optional | Default server ID for tools |
+| `DISCORD_ENABLE_GUILD_MEMBERS_INTENT` | Optional | `true` after enabling Server Members Intent |
+| `MCP_API_KEY_HEADER` | Optional | Default `X-API-Key` |
+
+> Railway injects `PORT` automatically. The app binds to `0.0.0.0` on that port.
+
+#### 3) Generate a public domain
+1. Open **Settings → Networking → Public Networking**.
+2. Click **Generate Domain** (e.g. `discord-mcp-production.up.railway.app`).
+
+MCP endpoint: `https://<your-domain>/mcp`
+
+Health check: `https://<your-domain>/actuator/health`
+
+#### 4) Connect Cursor (or other MCP clients)
+
+```json
+{
+  "mcpServers": {
+    "discord-mcp": {
+      "url": "https://<your-domain>/mcp",
+      "headers": {
+        "X-API-Key": "<your MCP_API_KEY>"
+      }
+    }
+  }
+}
+```
+
+#### Notes
+- **Do not** commit `.env` or tokens to git.
+- A public Railway URL without `MCP_API_KEY` allows anyone to control your Discord bot via MCP.
+- You do not need Cloudflare Tunnel when using Railway’s HTTPS domain.
+- For custom domains, attach one under **Networking** and point DNS to Railway.
+
+</details>
+
+<details>
+    <summary style="font-size: 1.35em; font-weight: bold;">
         🔧 Manual Installation
     </summary>
 
@@ -138,6 +197,32 @@ Default MCP endpoint URL (HTTP profile): `http://localhost:8085/mcp`
 
 </details>
 
+## 🔒 MCP API key (optional)
+
+Set `MCP_API_KEY` in `.env` (or export it) to require a shared secret on HTTP requests. When unset, the server accepts unauthenticated MCP traffic (local dev only).
+
+| Variable | Default | Purpose |
+|----------|---------|---------|
+| `MCP_API_KEY` | _(empty)_ | Shared secret; when set, all routes except `/actuator/health` require it |
+| `MCP_API_KEY_HEADER` | `X-API-Key` | Header name to check first |
+
+Clients may also send `Authorization: Bearer <MCP_API_KEY>`.
+
+Cursor example (project `.cursor/mcp.json`):
+
+```json
+{
+  "mcpServers": {
+    "discord-mcp": {
+      "url": "http://localhost:8085/mcp",
+      "headers": {
+        "X-API-Key": "<same value as MCP_API_KEY>"
+      }
+    }
+  }
+}
+```
+
 ## 🔗 Connections
 
 ### ► 🗞️ Default config.json Connection
@@ -147,7 +232,10 @@ Recommended (HTTP singleton mode):
 {
   "mcpServers": {
     "discord-mcp": {
-      "url": "http://localhost:8085/mcp"
+      "url": "http://localhost:8085/mcp",
+      "headers": {
+        "X-API-Key": "<YOUR_MCP_API_KEY>"
+      }
     }
   }
 }
@@ -244,7 +332,10 @@ Pasting the following configuration into your Cursor `~/.cursor/mcp.json` file i
 {
   "mcpServers": {
     "discord-mcp": {
-      "url": "http://localhost:8085/mcp"
+      "url": "http://localhost:8085/mcp",
+      "headers": {
+        "X-API-Key": "<YOUR_MCP_API_KEY>"
+      }
     }
   }
 }

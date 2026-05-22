@@ -62,14 +62,20 @@ public class DiscordMcpConfig {
     }
 
     @Bean
-    public JDA jda(@Value("${DISCORD_TOKEN:}") String token) throws InterruptedException {
+    public JDA jda(@Value("${DISCORD_TOKEN:}") String token,
+                   @Value("${DISCORD_ENABLE_GUILD_MEMBERS_INTENT:false}") boolean enableGuildMembersIntent)
+            throws InterruptedException {
         if (token == null || token.isEmpty()) {
             System.err.println("ERROR: The environment variable DISCORD_TOKEN is not set. Please set it to run the application properly.");
             System.exit(1);
         }
-        return JDABuilder.createDefault(token)
-                .enableIntents(GatewayIntent.GUILD_MEMBERS, GatewayIntent.GUILD_VOICE_STATES, GatewayIntent.SCHEDULED_EVENTS)
-                .build()
-                .awaitReady();
+        var builder = JDABuilder.createDefault(token)
+                .enableIntents(GatewayIntent.GUILD_VOICE_STATES, GatewayIntent.SCHEDULED_EVENTS);
+        if (enableGuildMembersIntent) {
+            builder.enableIntents(GatewayIntent.GUILD_MEMBERS);
+        } else {
+            System.err.println("WARN: GUILD_MEMBERS intent disabled. Enable Server Members Intent in the Discord Developer Portal, then set DISCORD_ENABLE_GUILD_MEMBERS_INTENT=true for username lookup and member tools.");
+        }
+        return builder.build().awaitReady();
     }
 }
